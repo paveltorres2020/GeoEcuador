@@ -1,0 +1,2 @@
+/* Reservado para estilos de vista previa/impresión del certificado. */
+@media print{header,.conf{display:none}}

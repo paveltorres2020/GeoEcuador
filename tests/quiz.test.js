@@ -1,0 +1,14 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert');
+const ctx={Intl,Date,Math,JSON,Object,String,Array};vm.createContext(ctx);
+for(const f of['questions','quiz'])vm.runInContext(fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8'),ctx);
+const Q=vm.runInContext('QUESTIONS',ctx);
+assert.strictEqual(Q.length,20);
+const cnt=l=>Q.filter(q=>q.level===l).length;
+assert.deepStrictEqual([cnt('Básica'),cnt('Intermedia'),cnt('Avanzada')],[6,8,6]);
+assert.strictEqual(new Set(Q.map(q=>q.id)).size,20);
+Q.forEach(q=>{assert.strictEqual(q.options.length,4);assert.strictEqual(new Set(q.options).size,4);assert.ok(q.options.includes(q.correct));assert.ok(q.source&&q.explanation)});
+const run=vm.runInContext('newRun()',ctx);
+assert.strictEqual(run.order.length,20);
+run.order.forEach(o=>assert.strictEqual(o.opts.length,4));
+assert.strictEqual(vm.runInContext('fmtDate("2026-12-09T15:00:00Z")',ctx),'9 de diciembre de 2026');
+console.log('quiz OK');
